@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dev.justincodinguk.devdeck.core.data.account.AccountRepository
 import dev.justincodinguk.devdeck.core.data.auth.AuthRepository
 import dev.justincodinguk.devdeck.util.Result
+import dev.justincodinguk.devdeck.util.ext.emitUpdated
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -18,29 +19,15 @@ class AuthViewModel(
     val authState = _authState.asStateFlow()
 
     init {
-        if(accountRepository.isSignedIn) {
+        if (accountRepository.isSignedIn) {
             viewModelScope.launch {
-                accountRepository.getCurrentUser().collect {
-                    when(it) {
-                        is Result.Success -> {
-                            _authState.emit(
-                                authState.value.copy(
-                                    authStatus = AuthStatus.LOGGED_IN,
-                                    user = it.data
-                                )
+                accountRepository.getCurrentUser().collect { result ->
+                    handleAuthResult(result) {
+                        _authState.emitUpdated {
+                            copy(
+                                authStatus = AuthStatus.LOGGED_IN,
+                                user = it.data
                             )
-                        }
-
-                        is Result.Loading -> {
-                            _authState.emit(
-                                authState.value.copy(
-                                    authStatus = AuthStatus.WAITING
-                                )
-                            )
-                        }
-
-                        is Result.Error -> {
-                            // TODO
                         }
                     }
                 }
@@ -53,27 +40,13 @@ class AuthViewModel(
             val email = authState.value.emailText
             val password = authState.value.passwordText
 
-            authRepository.signIn(email, password).collect {
-                when(it) {
-                    is Result.Success -> {
-                        _authState.emit(
-                            authState.value.copy(
-                                authStatus = AuthStatus.LOGGED_IN,
-                                user = it.data
-                            )
+            authRepository.signIn(email, password).collect { result ->
+                handleAuthResult(result) {
+                    _authState.emitUpdated {
+                        copy(
+                            authStatus = AuthStatus.LOGGED_IN,
+                            user = it.data
                         )
-                    }
-
-                    is Result.Loading -> {
-                        _authState.emit(
-                            authState.value.copy(
-                                authStatus = AuthStatus.WAITING
-                            )
-                        )
-                    }
-
-                    is Result.Error -> {
-                        // TODO
                     }
                 }
             }
@@ -82,27 +55,13 @@ class AuthViewModel(
 
     fun loginWithGithub() {
         viewModelScope.launch {
-            authRepository.signInWithGithub().collect {
-                when(it) {
-                    is Result.Success -> {
-                        _authState.emit(
-                            authState.value.copy(
-                                authStatus = AuthStatus.LOGGED_IN,
-                                user = it.data
-                            )
+            authRepository.signInWithGithub().collect { result ->
+                handleAuthResult(result) {
+                    _authState.emitUpdated {
+                        copy(
+                            authStatus = AuthStatus.LOGGED_IN,
+                            user = it.data
                         )
-                    }
-
-                    is Result.Loading -> {
-                        _authState.emit(
-                            authState.value.copy(
-                                authStatus = AuthStatus.WAITING
-                            )
-                        )
-                    }
-
-                    is Result.Error -> {
-                        // TODO
                     }
                 }
             }
@@ -117,27 +76,13 @@ class AuthViewModel(
                 authState.value.displayNameText
             )
             _authState.emit(authState.value.copy(authStatus = AuthStatus.VERIFICATION))
-            newUserFlow.collect {
-                when(it) {
-                    is Result.Success -> {
-                        _authState.emit(
-                            authState.value.copy(
-                                authStatus = AuthStatus.LOGGED_IN,
-                                user = it.data
-                            )
+            newUserFlow.collect { result ->
+                handleAuthResult(result) {
+                    _authState.emitUpdated {
+                        copy(
+                            authStatus = AuthStatus.LOGGED_IN,
+                            user = it.data
                         )
-                    }
-
-                    is Result.Loading -> {
-                        _authState.emit(
-                            authState.value.copy(
-                                authStatus = AuthStatus.WAITING
-                            )
-                        )
-                    }
-
-                    is Result.Error -> {
-                        // TODO
                     }
                 }
             }
@@ -171,6 +116,16 @@ class AuthViewModel(
                     passwordText = ""
                 )
             )
+        }
+    }
+
+    private suspend fun <T> handleAuthResult(result: Result<T>, onSuccess: suspend (Result.Success<T>) -> Unit) {
+        when (result) {
+            is Result.Success -> onSuccess(result)
+            is Result.Loading -> _authState.emitUpdated { copy(authStatus = AuthStatus.WAITING) }
+            is Result.Error -> {
+                // TODO
+            }
         }
     }
 }

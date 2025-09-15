@@ -32,6 +32,7 @@ kotlin {
                 implementation(projects.core.probe)
                 implementation(projects.core.data)
                 implementation(projects.core.ui)
+                implementation(projects.core.util)
 
                 implementation(libs.koin.compose)
                 implementation(libs.koin.compose.viewmodel)

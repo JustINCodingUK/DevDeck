@@ -1,12 +1,13 @@
 package dev.justincodinguk.devdeck.features.decks
 
-import DevDeck.features.decks.BuildConfig
+import DevDeck.features.downloads.BuildConfig
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.justincodinguk.devdeck.core.data.deck.DeckRepository
 import dev.justincodinguk.devdeck.core.model.DeckFileModel
 import dev.justincodinguk.devdeck.core.probe.background.BackgroundTaskManager
 import dev.justincodinguk.devdeck.core.probe.search.DeferredSearchController
+import dev.justincodinguk.devdeck.util.ext.emitUpdated
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -21,14 +22,14 @@ class DeckDownloadsViewModel(
         viewModelScope.launch {
             deferredSearchController.searchQuery.collect {
                 deckRepository.searchDeck(it).collect { decks ->
-                    _state.emit(
-                        state.value.copy(
-                            searchBarState = state.value.searchBarState.copy(
+                    _state.emitUpdated {
+                        copy(
+                            searchBarState = searchBarState.copy(
                                 isLoading = false,
                                 results = decks.getOrDefault(listOf())
                             )
                         )
-                    )
+                    }
                 }
             }
         }
@@ -39,17 +40,13 @@ class DeckDownloadsViewModel(
 
     fun beginDeckApplication(deckFileModel: DeckFileModel) {
         viewModelScope.launch {
-            _state.emit(
-                state.value.copy(preInstallationDeck = deckFileModel)
-            )
+            _state.emitUpdated { copy(preInstallationDeck = deckFileModel) }
         }
     }
 
     fun cancelDeckApplication() {
         viewModelScope.launch {
-            _state.emit(
-                state.value.copy(preInstallationDeck = null)
-            )
+            _state.emitUpdated { copy(preInstallationDeck = null) }
         }
     }
 
@@ -69,23 +66,21 @@ class DeckDownloadsViewModel(
 
     fun selectDeck(id: String) {
         viewModelScope.launch {
-            _state.emit(
-                state.value.copy(selectedDeckId = id)
-            )
+            _state.emitUpdated { copy(selectedDeckId = id) }
         }
     }
 
     fun updateSearchBarText(newValue: String) {
         viewModelScope.launch {
-            _state.emit(
-                state.value.copy(
-                    searchBarState = state.value.searchBarState.copy(
+            _state.emitUpdated {
+                copy(
+                    searchBarState = searchBarState.copy(
                         searchBarText = newValue,
                         isLoading = true,
                         results = listOf()
                     )
                 )
-            )
+            }
         }
         deferredSearchController.queueSearch(newValue)
     }
