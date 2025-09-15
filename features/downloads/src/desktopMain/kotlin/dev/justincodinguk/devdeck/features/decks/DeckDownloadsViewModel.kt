@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class DeckViewModel(
+class DeckDownloadsViewModel(
     private val backgroundTaskManager: BackgroundTaskManager,
     private val deferredSearchController: DeferredSearchController,
     private val deckRepository: DeckRepository

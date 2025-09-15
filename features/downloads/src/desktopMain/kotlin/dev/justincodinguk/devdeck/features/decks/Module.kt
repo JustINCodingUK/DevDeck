@@ -5,6 +5,6 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 @KoinModule
-val decksFeatureModule = module {
-    viewModelOf(::DeckViewModel)
+val deckDownloadFeatureModule = module {
+    viewModelOf(::DeckDownloadsViewModel)
 }

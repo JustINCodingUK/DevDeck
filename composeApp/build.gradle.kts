@@ -48,7 +48,7 @@ kotlin {
             implementation(projects.core.di)
             implementation(projects.core.datastore)
             implementation(projects.features.auth)
-            implementation(projects.features.decks)
+            implementation(projects.features.downloads)
 
             implementation(libs.firebase.common)
 

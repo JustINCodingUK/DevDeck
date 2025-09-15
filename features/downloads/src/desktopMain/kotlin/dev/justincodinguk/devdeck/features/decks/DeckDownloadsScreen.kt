@@ -14,8 +14,8 @@ import dev.justincodinguk.devdeck.core.ui.deck.PreApplicationAlertDialog
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun DeckScreen(
-    viewModel: DeckViewModel = koinViewModel(),
+fun DeckDownloadsScreen(
+    viewModel: DeckDownloadsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
 
