@@ -12,7 +12,7 @@ kotlin {
                 implementation(libs.h2.database)
                 implementation(libs.koin.core)
                 implementation(projects.core.di)
-                implementation(projects.core.deckApi)
+                api(projects.core.deckApi)
             }
         }
     }

@@ -16,17 +16,7 @@ kotlin {
                 implementation(projects.core.deckApi)
 
                 implementation(libs.kotlinx.coroutines.core)
-
-                implementation(libs.koin.core)
             }
         }
-
-        val desktopMain by getting {
-            resources.srcDir("build/generated/ksp/desktop/desktopMain/resources")
-        }
     }
-}
-
-dependencies {
-    add("kspDesktop", projects.core.di)
 }

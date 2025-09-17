@@ -55,6 +55,7 @@ jetbrains-exposed-core = { group = "org.jetbrains.exposed", name="exposed-core",
 jetbrains-exposed-dao = { group = "org.jetbrains.exposed", name="exposed-dao", version.ref="exposed"}
 jetbrains-exposed-jdbc = { group = "org.jetbrains.exposed", name="exposed-jdbc", version.ref="exposed"}
 h2-database = { group = "com.h2database", name="h2", version.ref="h2" }
+kotlin-gradle-plugin = { module="org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref="kotlin"}
 
 [plugins]
 composeHotReload = { id = "org.jetbrains.compose.hot-reload", version.ref = "composeHotReload" }

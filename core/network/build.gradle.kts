@@ -44,22 +44,9 @@ kotlin {
             dependencies {
                 implementation(libs.firebase.auth)
                 implementation(libs.firebase.firestore)
-
-                implementation(libs.koin.core)
-
                 implementation(projects.core.model)
-                implementation(projects.core.di)
                 implementation("dev.justincodinguk.credence:oauth-github:1.0.0-dev07") { isChanging = true }
             }
         }
-
-        val desktopMain by getting {
-            resources.srcDir("build/generated/ksp/desktop/desktopMain/resources")
-        }
     }
-}
-
-
-dependencies {
-    add("kspDesktop", projects.core.di)
 }
