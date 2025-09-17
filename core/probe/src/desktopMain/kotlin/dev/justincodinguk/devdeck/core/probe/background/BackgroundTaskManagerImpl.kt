@@ -18,21 +18,21 @@ internal class BackgroundTaskManagerImpl : BackgroundTaskManager {
     override fun attachTaskHandler(taskHandler: TaskHandler) {
         handlers[taskHandler.id] = taskHandler
         taskHandler.setOnInvokeListener { process ->
-            eventStream.emit(BackgroundTaskEvent.TaskStartedEvent(process))
+            eventStream.emit(BackgroundTaskEvent.TaskStartedEvent(process, taskHandler.id))
             process.job.invokeOnCompletion {
-                eventStream.tryEmit(BackgroundTaskEvent.TaskCompletedEvent(process))
+                eventStream.tryEmit(BackgroundTaskEvent.TaskCompletedEvent(process, taskHandler.id))
             }
         }
     }
 
 
-    override fun stopTask(taskId: Long, handlerId: Long) {
+    override fun stopTask(processId: Long, handlerId: Long) {
         val handler = handlers[handlerId]
-        val process = handler?.processes?.find { it.id == taskId }
+        val process = handler?.processes?.find { it.id == processId }
         process?.job?.let {
             it.cancel()
             coroutineScope.launch {
-                eventStream.emit(BackgroundTaskEvent.TaskTerminatedEvent(process))
+                eventStream.emit(BackgroundTaskEvent.TaskTerminatedEvent(process, handlerId))
             }
         }
     }
@@ -43,7 +43,7 @@ internal class BackgroundTaskManagerImpl : BackgroundTaskManager {
             it.stopAllProcesses()
             it.processes.forEach { process ->
                 coroutineScope.launch {
-                    eventStream.emit(BackgroundTaskEvent.TaskTerminatedEvent(process))
+                    eventStream.emit(BackgroundTaskEvent.TaskTerminatedEvent(process, handler.id))
                 }
             }
         }
