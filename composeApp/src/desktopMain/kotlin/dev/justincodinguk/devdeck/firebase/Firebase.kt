@@ -6,8 +6,13 @@ import com.google.firebase.Firebase
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.FirebasePlatform
 import com.google.firebase.initialize
-import dev.justincodinguk.devdeck.core.datastore.KeyValueDatastore
+import dev.justincodinguk.devdeck.core.datastore.Datastore
+import org.koin.core.component.inject
 import dev.justincodinguk.devdeck.core.datastore.security.SecurityOptions
+import org.koin.compose.koinInject
+import org.koin.core.context.GlobalContext
+import kotlin.getValue
+import org.koin.core.parameter.parametersOf
 import org.slf4j.LoggerFactory
 import java.io.File
 
@@ -17,12 +22,10 @@ object Firebase {
     private val appDir = File(userHome, ".devdeck").apply { mkdirs() }
     private val datastoreFile = File(appDir, "datastore.db")
 
-    private val securityOptions = SecurityOptions(
-        isEncryptionEnabled = true,
-        encryptionKey = BuildConfig.DB_ENCRYPTION_KEY
-    )
-
-    val datastore = KeyValueDatastore(datastoreFile.absolutePath, securityOptions)
+    val koin = GlobalContext.get()
+    private val datastore = koin.get<Datastore<String>> {
+        parametersOf(datastoreFile.absolutePath, BuildConfig.DB_ENCRYPTION_KEY)
+    }
 
     fun init() {
         FirebasePlatform.initializeFirebasePlatform(object : FirebasePlatform() {
