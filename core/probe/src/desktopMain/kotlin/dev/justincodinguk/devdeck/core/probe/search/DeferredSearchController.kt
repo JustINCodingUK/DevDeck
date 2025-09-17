@@ -23,7 +23,12 @@ class DeferredSearchController(
 
     fun queueSearch(searchText: String) {
         coroutineScope.launch {
-            if(isLocked) { coroutineScope.cancel() }
+            mutex.withLock {
+                if(isLocked) {
+                    isLocked = false;
+                    coroutineScope.cancel()
+                }
+            }
             mutex.withLock { isLocked = true }
             delay(searchDelayMillis)
             searchQueryFlow.emit(searchText)
