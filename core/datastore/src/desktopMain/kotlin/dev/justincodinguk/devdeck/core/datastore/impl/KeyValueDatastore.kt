@@ -1,15 +1,16 @@
-package dev.justincodinguk.devdeck.core.datastore
+package dev.justincodinguk.devdeck.core.datastore.impl
 
+import dev.justincodinguk.devdeck.core.datastore.Datastore
 import dev.justincodinguk.devdeck.core.datastore.security.Encryptor
 import dev.justincodinguk.devdeck.core.datastore.security.SecurityOptions
 import org.mapdb.DBMaker
 import org.mapdb.Serializer
 import java.io.File
 
-class KeyValueDatastore(
+internal class KeyValueDatastore(
     path: String,
-    securityOptions: SecurityOptions
-) {
+    override val securityOptions: SecurityOptions
+) : Datastore<String> {
 
     private val encryptor: Encryptor? = if(securityOptions.isEncryptionEnabled) {
         Encryptor(File(path), securityOptions.encryptionKey!!)
@@ -20,14 +21,14 @@ class KeyValueDatastore(
         .closeOnJvmShutdown()
         .make()
 
-    fun put(hashMapKey: String, key: String, value: String) {
+    override fun put(hashMapKey: String, key: String, value: String) {
         encryptor?.decrypt()
         db.hashMap(hashMapKey, Serializer.STRING, Serializer.STRING)
             .createOrOpen()[key] = value
         encryptor?.encrypt()
     }
 
-    fun retrieve(hashMapKey: String, key: String): String? {
+    override fun retrieve(hashMapKey: String, key: String): String? {
         encryptor?.encrypt()
         encryptor?.decrypt()
         val value = db.hashMap(hashMapKey, Serializer.STRING, Serializer.STRING)
@@ -36,12 +37,12 @@ class KeyValueDatastore(
         return value
     }
 
-    fun clear(hashMapKey: String, key: String) {
+    override fun clear(hashMapKey: String, key: String) {
         encryptor?.decrypt()
         db.hashMap(hashMapKey, Serializer.STRING, Serializer.STRING)
             .createOrOpen().remove(key)
         encryptor?.encrypt()
     }
 
-    fun close() = db.close()
+    override fun close() = db.close()
 }
